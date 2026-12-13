@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
 from reviewtally.cache import MODERATE_THRESHOLD_DAYS, RECENT_THRESHOLD_DAYS
@@ -92,7 +92,7 @@ class CacheManager:
 
     def _calculate_pr_ttl(self, pr_created_at: str) -> int | None:
         created_date = datetime.fromisoformat(
-            pr_created_at.replace("Z", "+00:00"),
+            pr_created_at,
         )
         now = datetime.now(created_date.tzinfo)
         days_ago = (now - created_date).days
@@ -171,7 +171,7 @@ class CacheManager:
         cached_prs = []
         for pr_summary in pr_summaries:
             created_at = datetime.fromisoformat(
-                pr_summary["created_at"].replace("Z", "+00:00"),
+                pr_summary["created_at"],
             )
             if start_date <= created_at <= end_date:
                 # Get full PR details from detail cache
@@ -199,7 +199,7 @@ class CacheManager:
             return True
 
         earliest_date = datetime.fromisoformat(
-            earliest_pr.replace("Z", "+00:00"),
+            earliest_pr,
         )
         print(f" {start_date.date()}: {earliest_date.date()}")  # noqa: T201
         return start_date.date() < earliest_date.date()
@@ -219,9 +219,9 @@ class CacheManager:
         # last_updated is a Unix timestamp (integer)
         last_update_time = datetime.fromtimestamp(
             last_updated,
-            tz=timezone.utc,
+            tz=UTC,
         )
-        now = datetime.now(tz=timezone.utc)
+        now = datetime.now(tz=UTC)
         hours_since_update = (now - last_update_time).total_seconds() / 3600
 
         return hours_since_update > 1  # Refresh if older than 1 hour

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 # Constants for engagement level thresholds
@@ -28,13 +28,13 @@ def calculate_time_metrics(
     # Parse timestamps
     review_datetimes = [
         datetime.strptime(ts, "%Y-%m-%dT%H:%M:%SZ").replace(
-            tzinfo=timezone.utc,
+            tzinfo=UTC,
         )
         for ts in review_times
     ]
     pr_created_datetimes = [
         datetime.strptime(ts, "%Y-%m-%dT%H:%M:%SZ").replace(
-            tzinfo=timezone.utc,
+            tzinfo=UTC,
         )
         for ts in pr_created_times
     ]

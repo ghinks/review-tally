@@ -288,10 +288,10 @@ def get_pull_requests_between_dates(
         if cached_date_range and cached_prs:
             # We have cached data - fetch only what's missing
             cached_min = datetime.fromisoformat(
-                cached_date_range["min_date"].replace("Z", "+00:00"),
+                cached_date_range["min_date"],
             )
             cached_max = datetime.fromisoformat(
-                cached_date_range["max_date"].replace("Z", "+00:00"),
+                cached_date_range["max_date"],
             )
 
             # Fetch backward if requested start is before cached data

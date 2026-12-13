@@ -1,8 +1,9 @@
 import os
 import unittest
-from datetime import datetime, timezone
-from unittest.mock import Mock, patch
+from datetime import UTC, datetime
+from unittest.mock import Mock, call, patch
 
+import pytest
 import requests
 
 from reviewtally.exceptions.local_exceptions import (
@@ -64,8 +65,8 @@ class TestGetPullRequestsBetweenDates(unittest.TestCase):
         # Define the input parameters
         owner = "test_owner"
         repo = "test_repo"
-        start_date = datetime(2023, 1, 1, tzinfo=timezone.utc)
-        end_date = datetime(2023, 1, 3, tzinfo=timezone.utc)
+        start_date = datetime(2023, 1, 1, tzinfo=UTC)
+        end_date = datetime(2023, 1, 3, tzinfo=UTC)
 
         # Call the function to test
         pull_requests = get_pull_requests_between_dates(
@@ -113,8 +114,8 @@ class TestGetPullRequestsBetweenDates(unittest.TestCase):
         owner = "test_owner"
         repo = "test_repo"
         # Pick an end_date in the far past so the loop doesn't break early.
-        start_date = datetime(1970, 1, 1, tzinfo=timezone.utc)
-        end_date = datetime(1970, 1, 2, tzinfo=timezone.utc)
+        start_date = datetime(1970, 1, 1, tzinfo=UTC)
+        end_date = datetime(1970, 1, 2, tzinfo=UTC)
 
         with self.assertRaises(PaginationError):
             get_pull_requests_between_dates(owner, repo, start_date, end_date)
@@ -133,8 +134,8 @@ class TestGetPullRequestsBetweenDates(unittest.TestCase):
 
         owner = "test_owner"
         repo = "test_repo"
-        start_date = datetime(2023, 1, 1, tzinfo=timezone.utc)
-        end_date = datetime(2023, 1, 2, tzinfo=timezone.utc)
+        start_date = datetime(2023, 1, 1, tzinfo=UTC)
+        end_date = datetime(2023, 1, 2, tzinfo=UTC)
 
         with self.assertRaises(SearchLimitReachedError) as cm:
             get_pull_requests_between_dates(owner, repo, start_date, end_date)
@@ -180,8 +181,8 @@ class TestGetPullRequestsBetweenDates(unittest.TestCase):
 
         owner = "test_owner"
         repo = "test_repo"
-        start_date = datetime(2023, 1, 1, tzinfo=timezone.utc)
-        end_date = datetime(2023, 1, 15, tzinfo=timezone.utc)
+        start_date = datetime(2023, 1, 1, tzinfo=UTC)
+        end_date = datetime(2023, 1, 15, tzinfo=UTC)
 
         pull_requests = get_pull_requests_between_dates(
             owner,
@@ -208,8 +209,8 @@ class TestGetPullRequestsBetweenDates(unittest.TestCase):
         mock_response.headers = {}
         mock_get.return_value = mock_response
 
-        start_date = datetime(2023, 1, 1, tzinfo=timezone.utc)
-        end_date = datetime(2023, 1, 2, tzinfo=timezone.utc)
+        start_date = datetime(2023, 1, 1, tzinfo=UTC)
+        end_date = datetime(2023, 1, 2, tzinfo=UTC)
 
         get_pull_requests_between_dates("test", "repo", start_date, end_date)
 
@@ -236,8 +237,8 @@ class TestGetPullRequestsBetweenDates(unittest.TestCase):
 
         owner = "test_owner"
         repo = "test_repo"
-        start_date = datetime(2023, 1, 1, tzinfo=timezone.utc)
-        end_date = datetime(2023, 1, 2, tzinfo=timezone.utc)
+        start_date = datetime(2023, 1, 1, tzinfo=UTC)
+        end_date = datetime(2023, 1, 2, tzinfo=UTC)
 
         with self.assertRaises(requests.exceptions.HTTPError):
             get_pull_requests_between_dates(
@@ -268,8 +269,8 @@ class TestGetPullRequestsBetweenDates(unittest.TestCase):
 
         owner = "test_owner"
         repo = "test_repo"
-        start_date = datetime(2023, 1, 1, tzinfo=timezone.utc)
-        end_date = datetime(2023, 1, 2, tzinfo=timezone.utc)
+        start_date = datetime(2023, 1, 1, tzinfo=UTC)
+        end_date = datetime(2023, 1, 2, tzinfo=UTC)
 
         with self.assertRaises(requests.exceptions.HTTPError):
             get_pull_requests_between_dates(
@@ -300,8 +301,8 @@ class TestGetPullRequestsBetweenDates(unittest.TestCase):
 
         owner = "test_owner"
         repo = "test_repo"
-        start_date = datetime(2023, 1, 1, tzinfo=timezone.utc)
-        end_date = datetime(2023, 1, 2, tzinfo=timezone.utc)
+        start_date = datetime(2023, 1, 1, tzinfo=UTC)
+        end_date = datetime(2023, 1, 2, tzinfo=UTC)
 
         with self.assertRaises(requests.exceptions.HTTPError):
             get_pull_requests_between_dates(
@@ -312,6 +313,41 @@ class TestGetPullRequestsBetweenDates(unittest.TestCase):
             )
 
         mock_print.assert_not_called()
+
+
+@pytest.mark.parametrize("suffix", ["Z", "+00:00", "+02:00"])
+def test_cached_date_range_parses_offsets(suffix: str) -> None:
+    cached_min = f"2023-01-02T10:00:00{suffix}"
+    cached_max = f"2023-01-03T10:00:00{suffix}"
+    cached_pr = {"number": 1}
+    manager = Mock()
+    manager.get_cached_prs_for_date_range.return_value = ([cached_pr], {})
+    manager.get_cached_date_range.return_value = {
+        "min_date": cached_min,
+        "max_date": cached_max,
+    }
+    manager.needs_backward_fetch.return_value = True
+    manager.needs_forward_fetch.return_value = True
+    start = datetime(2023, 1, 1, tzinfo=UTC)
+    end = datetime(2023, 1, 4, tzinfo=UTC)
+
+    with (
+        patch(
+            "reviewtally.queries.get_prs.get_cache_manager",
+            return_value=manager,
+        ),
+        patch(
+            "reviewtally.queries.get_prs.fetch_pull_requests_from_github",
+            return_value=([], False),
+        ) as fetch,
+    ):
+        result = get_pull_requests_between_dates("owner", "repo", start, end)
+
+    assert result == [cached_pr]
+    assert fetch.call_args_list == [
+        call("owner", "repo", start, datetime.fromisoformat(cached_min)),
+        call("owner", "repo", datetime.fromisoformat(cached_max), end),
+    ]
 
 
 if __name__ == "__main__":
