@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -172,7 +172,7 @@ def _update_sprint_stats(
     review_date = datetime.strptime(
         review_submitted_at,
         "%Y-%m-%dT%H:%M:%SZ",
-    ).replace(tzinfo=timezone.utc)
+    ).replace(tzinfo=UTC)
     sprint_label = get_sprint_for_date(
         review_date,
         context.sprint_periods,

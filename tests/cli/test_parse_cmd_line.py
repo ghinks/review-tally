@@ -1,6 +1,6 @@
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from textwrap import dedent
 from typing import Any
@@ -225,11 +225,11 @@ class TestParseCmdLineMalformedDates(ParseCmdLineTestCase):
         self.assertEqual(result["org_name"], "test-org")
         self.assertEqual(
             result["start_date"],
-            datetime(2023, 1, 1, tzinfo=timezone.utc),
+            datetime(2023, 1, 1, tzinfo=UTC),
         )
         self.assertEqual(
             result["end_date"],
-            datetime(2023, 1, 15, tzinfo=timezone.utc),
+            datetime(2023, 1, 15, tzinfo=UTC),
         )
         # Defaults for new args
         self.assertFalse(result["exclude_rubber_stamps"])
@@ -331,11 +331,11 @@ class TestParseCmdLineMalformedDates(ParseCmdLineTestCase):
         self.assertEqual(result["org_name"], "test-org")
         self.assertEqual(
             result["start_date"],
-            datetime(2023, 2, 1, tzinfo=timezone.utc),
+            datetime(2023, 2, 1, tzinfo=UTC),
         )
         self.assertEqual(
             result["end_date"],
-            datetime(2023, 2, 15, tzinfo=timezone.utc),
+            datetime(2023, 2, 15, tzinfo=UTC),
         )
 
     @patch("sys.exit")
@@ -563,11 +563,11 @@ class TestParseCmdLineConfiguration(ParseCmdLineTestCase):
         self.assertIsNone(result["org_name"])
         self.assertEqual(
             result["start_date"],
-            datetime(2023, 1, 1, tzinfo=timezone.utc),
+            datetime(2023, 1, 1, tzinfo=UTC),
         )
         self.assertEqual(
             result["end_date"],
-            datetime(2023, 1, 15, tzinfo=timezone.utc),
+            datetime(2023, 1, 15, tzinfo=UTC),
         )
         self.assertEqual(result["languages"], ["python", "typescript"])
         self.assertEqual(result["metrics"], ["reviews", "comments"])

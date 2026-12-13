@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from reviewtally.analysis.sprint_periods import (
     calculate_sprint_periods,
@@ -10,8 +10,8 @@ from reviewtally.analysis.sprint_periods import (
 class TestCalculateSprintPeriods(unittest.TestCase):
     def setUp(self) -> None:
         # Test dates in UTC timezone
-        self.start_date = datetime(2025, 1, 1, tzinfo=timezone.utc)
-        self.end_date = datetime(2025, 2, 1, tzinfo=timezone.utc)  # 31 days
+        self.start_date = datetime(2025, 1, 1, tzinfo=UTC)
+        self.end_date = datetime(2025, 2, 1, tzinfo=UTC)  # 31 days
 
     def test_calculate_sprint_periods_basic(self) -> None:
         """Test basic sprint period calculation with 31-day range."""
@@ -23,25 +23,25 @@ class TestCalculateSprintPeriods(unittest.TestCase):
         # Check first period
         start1, end1, label1 = periods[0]
         self.assertEqual(start1, self.start_date)
-        self.assertEqual(end1, datetime(2025, 1, 15, tzinfo=timezone.utc))
+        self.assertEqual(end1, datetime(2025, 1, 15, tzinfo=UTC))
         self.assertEqual(label1, "2025-01-01")
 
         # Check second period
         start2, end2, label2 = periods[1]
-        self.assertEqual(start2, datetime(2025, 1, 15, tzinfo=timezone.utc))
-        self.assertEqual(end2, datetime(2025, 1, 29, tzinfo=timezone.utc))
+        self.assertEqual(start2, datetime(2025, 1, 15, tzinfo=UTC))
+        self.assertEqual(end2, datetime(2025, 1, 29, tzinfo=UTC))
         self.assertEqual(label2, "2025-01-15")
 
         # Check third period (partial)
         start3, end3, label3 = periods[2]
-        self.assertEqual(start3, datetime(2025, 1, 29, tzinfo=timezone.utc))
+        self.assertEqual(start3, datetime(2025, 1, 29, tzinfo=UTC))
         self.assertEqual(end3, self.end_date)
         self.assertEqual(label3, "2025-01-29")
 
     def test_calculate_sprint_periods_exact_14_days(self) -> None:
         """Test sprint calculation with exactly 14 days."""
-        start = datetime(2025, 1, 1, tzinfo=timezone.utc)
-        end = datetime(2025, 1, 15, tzinfo=timezone.utc)  # Exactly 14 days
+        start = datetime(2025, 1, 1, tzinfo=UTC)
+        end = datetime(2025, 1, 15, tzinfo=UTC)  # Exactly 14 days
 
         periods = calculate_sprint_periods(start, end)
 
@@ -54,8 +54,8 @@ class TestCalculateSprintPeriods(unittest.TestCase):
 
     def test_calculate_sprint_periods_less_than_14_days(self) -> None:
         """Test sprint calculation with less than 14 days."""
-        start = datetime(2025, 1, 1, tzinfo=timezone.utc)
-        end = datetime(2025, 1, 5, tzinfo=timezone.utc)  # 4 days
+        start = datetime(2025, 1, 1, tzinfo=UTC)
+        end = datetime(2025, 1, 5, tzinfo=UTC)  # 4 days
 
         periods = calculate_sprint_periods(start, end)
 
@@ -68,8 +68,8 @@ class TestCalculateSprintPeriods(unittest.TestCase):
 
     def test_calculate_sprint_periods_empty_range(self) -> None:
         """Test sprint calculation with start date >= end date."""
-        start = datetime(2025, 1, 15, tzinfo=timezone.utc)
-        end = datetime(2025, 1, 15, tzinfo=timezone.utc)  # Same date
+        start = datetime(2025, 1, 15, tzinfo=UTC)
+        end = datetime(2025, 1, 15, tzinfo=UTC)  # Same date
 
         periods = calculate_sprint_periods(start, end)
 
@@ -78,8 +78,8 @@ class TestCalculateSprintPeriods(unittest.TestCase):
 
     def test_calculate_sprint_periods_start_after_end(self) -> None:
         """Test sprint calculation with start date after end date."""
-        start = datetime(2025, 1, 15, tzinfo=timezone.utc)
-        end = datetime(2025, 1, 10, tzinfo=timezone.utc)  # Start after end
+        start = datetime(2025, 1, 15, tzinfo=UTC)
+        end = datetime(2025, 1, 10, tzinfo=UTC)  # Start after end
 
         periods = calculate_sprint_periods(start, end)
 
@@ -88,8 +88,8 @@ class TestCalculateSprintPeriods(unittest.TestCase):
 
     def test_calculate_sprint_periods_multiple_months(self) -> None:
         """Test sprint calculation spanning multiple months."""
-        start = datetime(2024, 12, 20, tzinfo=timezone.utc)
-        end = datetime(2025, 1, 20, tzinfo=timezone.utc)  # 31 days
+        start = datetime(2024, 12, 20, tzinfo=UTC)
+        end = datetime(2025, 1, 20, tzinfo=UTC)  # 31 days
 
         periods = calculate_sprint_periods(start, end)
 
@@ -108,76 +108,76 @@ class TestGetSprintForDate(unittest.TestCase):
         # Create test sprint periods with non-overlapping boundaries
         self.sprint_periods = [
             (
-                datetime(2025, 1, 1, tzinfo=timezone.utc),
-                datetime(2025, 1, 14, 23, 59, 59, tzinfo=timezone.utc),
+                datetime(2025, 1, 1, tzinfo=UTC),
+                datetime(2025, 1, 14, 23, 59, 59, tzinfo=UTC),
                 "Sprint-1",
             ),
             (
-                datetime(2025, 1, 15, tzinfo=timezone.utc),
-                datetime(2025, 1, 28, 23, 59, 59, tzinfo=timezone.utc),
+                datetime(2025, 1, 15, tzinfo=UTC),
+                datetime(2025, 1, 28, 23, 59, 59, tzinfo=UTC),
                 "Sprint-2",
             ),
             (
-                datetime(2025, 1, 29, tzinfo=timezone.utc),
-                datetime(2025, 2, 12, tzinfo=timezone.utc),
+                datetime(2025, 1, 29, tzinfo=UTC),
+                datetime(2025, 2, 12, tzinfo=UTC),
                 "Sprint-3",
             ),
         ]
 
     def test_get_sprint_for_date_first_sprint(self) -> None:
         """Test date falls in first sprint period."""
-        test_date = datetime(2025, 1, 5, tzinfo=timezone.utc)
+        test_date = datetime(2025, 1, 5, tzinfo=UTC)
         sprint = get_sprint_for_date(test_date, self.sprint_periods)
         self.assertEqual(sprint, "Sprint-1")
 
     def test_get_sprint_for_date_middle_sprint(self) -> None:
         """Test date falls in middle sprint period."""
-        test_date = datetime(2025, 1, 20, tzinfo=timezone.utc)
+        test_date = datetime(2025, 1, 20, tzinfo=UTC)
         sprint = get_sprint_for_date(test_date, self.sprint_periods)
         self.assertEqual(sprint, "Sprint-2")
 
     def test_get_sprint_for_date_last_sprint(self) -> None:
         """Test date falls in last sprint period."""
-        test_date = datetime(2025, 2, 5, tzinfo=timezone.utc)
+        test_date = datetime(2025, 2, 5, tzinfo=UTC)
         sprint = get_sprint_for_date(test_date, self.sprint_periods)
         self.assertEqual(sprint, "Sprint-3")
 
     def test_get_sprint_for_date_boundary_start(self) -> None:
         """Test date exactly at sprint period start boundary."""
         # Start of Sprint-2
-        test_date = datetime(2025, 1, 15, tzinfo=timezone.utc)
+        test_date = datetime(2025, 1, 15, tzinfo=UTC)
         sprint = get_sprint_for_date(test_date, self.sprint_periods)
         self.assertEqual(sprint, "Sprint-2")
 
     def test_get_sprint_for_date_boundary_end(self) -> None:
         """Test date exactly at sprint period end boundary."""
         # End of Sprint-2
-        test_date = datetime(2025, 1, 28, 23, 59, 59, tzinfo=timezone.utc)
+        test_date = datetime(2025, 1, 28, 23, 59, 59, tzinfo=UTC)
         sprint = get_sprint_for_date(test_date, self.sprint_periods)
         self.assertEqual(sprint, "Sprint-2")
 
     def test_get_sprint_for_date_boundary_transition(self) -> None:
         """Test date exactly at transition between sprint periods."""
         # Test start of Sprint-3
-        test_date = datetime(2025, 1, 29, tzinfo=timezone.utc)
+        test_date = datetime(2025, 1, 29, tzinfo=UTC)
         sprint = get_sprint_for_date(test_date, self.sprint_periods)
         self.assertEqual(sprint, "Sprint-3")
 
     def test_get_sprint_for_date_before_all_periods(self) -> None:
         """Test date before any sprint period."""
-        test_date = datetime(2024, 12, 25, tzinfo=timezone.utc)
+        test_date = datetime(2024, 12, 25, tzinfo=UTC)
         sprint = get_sprint_for_date(test_date, self.sprint_periods)
         self.assertEqual(sprint, "Unknown")
 
     def test_get_sprint_for_date_after_all_periods(self) -> None:
         """Test date after all sprint periods."""
-        test_date = datetime(2025, 3, 1, tzinfo=timezone.utc)
+        test_date = datetime(2025, 3, 1, tzinfo=UTC)
         sprint = get_sprint_for_date(test_date, self.sprint_periods)
         self.assertEqual(sprint, "Unknown")
 
     def test_get_sprint_for_date_empty_periods(self) -> None:
         """Test with empty sprint periods list."""
-        test_date = datetime(2025, 1, 15, tzinfo=timezone.utc)
+        test_date = datetime(2025, 1, 15, tzinfo=UTC)
         sprint = get_sprint_for_date(test_date, [])
         self.assertEqual(sprint, "Unknown")
 
@@ -192,14 +192,14 @@ class TestGetSprintForDate(unittest.TestCase):
             30,
             45,
             123456,
-            tzinfo=timezone.utc,
+            tzinfo=UTC,
         )
         sprint = get_sprint_for_date(test_date, self.sprint_periods)
         self.assertEqual(sprint, "Sprint-1")
 
     def test_get_sprint_for_date_different_timezones(self) -> None:
         """Test that timezone differences don't affect matching (both UTC)."""
-        test_date = datetime(2025, 1, 10, tzinfo=timezone.utc)
+        test_date = datetime(2025, 1, 10, tzinfo=UTC)
         sprint = get_sprint_for_date(test_date, self.sprint_periods)
         self.assertEqual(sprint, "Sprint-1")
 

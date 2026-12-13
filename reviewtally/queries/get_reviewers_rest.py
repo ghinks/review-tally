@@ -129,7 +129,7 @@ async def fetch(
                     await check_rate_limit_and_sleep(response)
 
                     return await response.json()
-        except (aiohttp.ClientError, asyncio.TimeoutError):
+        except (TimeoutError, aiohttp.ClientError):
             if attempt < MAX_RETRIES:
                 await _backoff_delay(attempt)
                 continue

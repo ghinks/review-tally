@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 from unittest.mock import patch
 
@@ -103,8 +103,8 @@ class TestMissingSubmittedAtMain(unittest.TestCase):
         self.context.sprint_stats = {}
         self.context.sprint_periods = [
             (
-                datetime(2019, 11, 17, tzinfo=timezone.utc),
-                datetime(2019, 12, 1, tzinfo=timezone.utc),
+                datetime(2019, 11, 17, tzinfo=UTC),
+                datetime(2019, 12, 1, tzinfo=UTC),
                 "2019-11-17",
             ),
         ]

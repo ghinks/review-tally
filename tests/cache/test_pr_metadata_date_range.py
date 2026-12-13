@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import tempfile
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
 
+from reviewtally.cache.cache_manager import CacheManager
 from reviewtally.cache.sqlite_cache import SQLiteCache
 
 if TYPE_CHECKING:
@@ -220,3 +222,31 @@ def test_get_pr_metadata_date_range_ignores_expired(
 
     # Should return None because the only entry is expired
     assert result is None
+
+
+@pytest.mark.parametrize("suffix", ["Z", "+00:00", "+02:00"])
+def test_cache_manager_parses_timestamp_offsets(
+    cache_manager: SQLiteCache,
+    suffix: str,
+) -> None:
+    manager = CacheManager(enabled=False)
+    manager.enabled = True
+    manager.cache = cache_manager
+    timestamp = f"2024-01-15T10:00:00{suffix}"
+    pr_data = {"number": 1, "state": "closed", "created_at": timestamp}
+    manager.cache_pr("owner", "repo", pr_data)
+
+    start = datetime(2024, 1, 15, 7, tzinfo=UTC)
+    end = datetime(2024, 1, 15, 11, tzinfo=UTC)
+    prs, _ = manager.get_cached_prs_for_date_range(
+        "owner", "repo", start, end,
+    )
+
+    assert prs == [pr_data]
+    assert (
+        manager.needs_backward_fetch({"earliest_pr": timestamp}, start)
+        is False
+    )
+    assert manager.needs_backward_fetch(
+        {"earliest_pr": timestamp}, datetime(2024, 1, 14, tzinfo=UTC),
+    ) is True

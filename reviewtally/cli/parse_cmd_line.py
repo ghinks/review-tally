@@ -7,11 +7,10 @@ from __future__ import annotations
 import argparse
 import importlib.metadata
 import sys
-from datetime import date, datetime, timedelta, timezone
+import tomllib
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, NoReturn, TypedDict
-
-import tomllib
 
 from reviewtally.exceptions.local_exceptions import MalformedDateError
 
@@ -119,7 +118,7 @@ def _parse_date_value(
             f"{field_name} must be a YYYY-MM-DD string "
             "or date in the configuration file",
         )
-    return parsed_value.replace(tzinfo=timezone.utc)
+    return parsed_value.replace(tzinfo=UTC)
 
 
 def _parse_sequence(value: object | None, field_name: str) -> list[str]:
@@ -357,8 +356,8 @@ def parse_cmd_line() -> CommandLineArgs:  # noqa: C901, PLR0912, PLR0915
     if args.config:
         config = _load_config(args.config)
 
-    two_weeks_ago = datetime.now(tz=timezone.utc) - timedelta(days=14)
-    today = datetime.now(tz=timezone.utc)
+    two_weeks_ago = datetime.now(tz=UTC) - timedelta(days=14)
+    today = datetime.now(tz=UTC)
 
     org_input = args.org
     if org_input is None:
