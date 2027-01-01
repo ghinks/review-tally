@@ -2038,19 +2038,19 @@ files = [
 
 [[package]]
 name = "types-tqdm"
-version = "4.70.0.20260906"
+version = "4.70.0.20261227"
 description = "Typing stubs for tqdm"
 optional = false
 python-versions = ">=3.10"
 groups = ["main"]
 files = [
-    {file = "types_tqdm-4.70.0.20260906-py3-none-any.whl", hash = "sha256:c3b88c694928515d601f73fa6646aa43adc0ef735bedbeebf0cc543f6a201ae8"},
-    {file = "types_tqdm-4.70.0.20260906.tar.gz", hash = "sha256:6581dc996152a87d51ce2ea169169187ffc0a96dacdb8adbdef29cbee8c1e631"},
+    {file = "types_tqdm-4.70.0.20261227-py3-none-any.whl", hash = "sha256:a34c87f59622dd09c338066eb0fd273f9134fc7293637145a3eee4b2cdc951ef"},
+    {file = "types_tqdm-4.70.0.20261227.tar.gz", hash = "sha256:7b942ae7243f1280ed110c7ab9db302cd6660f218816c48728ad9ef7a2b0b230"},
 ]
 
 [package.extras]
-all = ["types-requests", "types-tensorflow"]
-requests = ["types-requests"]
+all = ["requests (>=2.34.0)", "types-tensorflow"]
+requests = ["requests (>=2.34.0)"]
 tensorflow = ["types-tensorflow"]
 
 [[package]]
